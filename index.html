@@ -1,0 +1,772 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Target,
+  Crosshair,
+  Rocket,
+  Lightbulb,
+  PenLine,
+  Settings2,
+  TrendingUp,
+  DollarSign,
+  Star,
+  BarChart3,
+  Mail,
+  Phone,
+  Instagram,
+  Linkedin,
+  MessageCircle,
+  Menu,
+  X,
+} from "lucide-react";
+
+/* ════════════════════════════════════════════════════════════════
+   Constantes de marca
+   ════════════════════════════════════════════════════════════════ */
+const CONTACT = {
+  email: "rafaelew@hotmail.com",
+  phone: "(11) 91129-7311",
+  whatsapp: "https://wa.me/5511911297311",
+};
+
+/* ════════════════════════════════════════════════════════════════
+   Hook: revela elementos no scroll
+   ════════════════════════════════════════════════════════════════ */
+const useReveal = () => {
+  useEffect(() => {
+    const els = document.querySelectorAll<HTMLElement>(".reveal");
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-visible");
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+};
+
+/* ════════════════════════════════════════════════════════════════
+   Spotlight (cursor luminoso)
+   ════════════════════════════════════════════════════════════════ */
+const Spotlight = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onMove = (e: MouseEvent) => {
+      if (!ref.current) return;
+      ref.current.style.setProperty("--x", `${e.clientX}px`);
+      ref.current.style.setProperty("--y", `${e.clientY}px`);
+    };
+    window.addEventListener("pointermove", onMove);
+    return () => window.removeEventListener("pointermove", onMove);
+  }, []);
+  return (
+    <div
+      ref={ref}
+      aria-hidden
+      className="pointer-events-none fixed inset-0 z-[1] hidden md:block"
+      style={{
+        background:
+          "radial-gradient(360px circle at var(--x,50%) var(--y,50%), hsl(var(--brand) / 0.10), transparent 60%)",
+      }}
+    />
+  );
+};
+
+/* ════════════════════════════════════════════════════════════════
+   Logo
+   ════════════════════════════════════════════════════════════════ */
+const Logo = ({ size = "default" }: { size?: "default" | "lg" }) => (
+  <a href="#top" className="group inline-flex items-center gap-2.5">
+    <span
+      className={`relative grid ${
+        size === "lg" ? "h-12 w-12" : "h-10 w-10"
+      } place-items-center rounded-xl bg-primary text-primary-foreground transition-transform duration-500 group-hover:rotate-[360deg]`}
+    >
+      <span className="font-display text-lg font-black tracking-tighter">UP</span>
+    </span>
+    <span className="font-display text-base font-bold tracking-tight">
+      UP <span className="text-muted-foreground">Agência</span>
+    </span>
+  </a>
+);
+
+/* ════════════════════════════════════════════════════════════════
+   Header
+   ════════════════════════════════════════════════════════════════ */
+const Header = () => {
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const links = [
+    ["Serviços", "#servicos"],
+    ["Processo", "#processo"],
+    ["Inspire-se", "#inspire"],
+    ["Contato", "#contato"],
+  ];
+
+  return (
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
+        scrolled ? "py-2" : "py-4"
+      }`}
+    >
+      <div
+        className={`mx-auto flex max-w-7xl items-center justify-between px-6 md:px-10 ${
+          scrolled
+            ? "border-b border-border/60 bg-background/90 py-3 shadow-[0_4px_40px_rgba(0,0,0,.5)] backdrop-blur-xl"
+            : "py-3"
+        } transition-all duration-500`}
+      >
+        <Logo />
+
+        <nav className="hidden items-center gap-10 md:flex">
+          {links.map(([l, h]) => (
+            <a
+              key={h}
+              href={h}
+              className="story-link text-sm font-medium text-foreground/75 hover:text-foreground"
+            >
+              {l}
+            </a>
+          ))}
+        </nav>
+
+        <a
+          href="#contato"
+          className="hidden rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-[0_6px_24px_hsl(var(--brand)/0.35)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_32px_hsl(var(--brand)/0.5)] md:inline-block"
+        >
+          Fale Conosco
+        </a>
+
+        <button
+          onClick={() => setOpen(!open)}
+          className="relative z-[60] inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border md:hidden"
+          aria-label="Menu"
+        >
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
+
+        {/* Drawer mobile */}
+        <div
+          className={`fixed inset-y-0 right-0 z-40 w-[78%] max-w-sm border-l border-border bg-background/95 backdrop-blur-xl transition-transform duration-500 md:hidden ${
+            open ? "translate-x-0" : "translate-x-full"
+          }`}
+        >
+          <div className="flex h-full flex-col gap-6 px-8 pb-8 pt-24">
+            {links.map(([l, h]) => (
+              <a
+                key={h}
+                href={h}
+                onClick={() => setOpen(false)}
+                className="text-2xl font-medium text-foreground/85 hover:text-primary"
+              >
+                {l}
+              </a>
+            ))}
+            <a
+              href="#contato"
+              onClick={() => setOpen(false)}
+              className="mt-4 inline-block rounded-full bg-primary px-6 py-3 text-center text-sm font-bold text-primary-foreground"
+            >
+              Fale Conosco
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+};
+
+/* ════════════════════════════════════════════════════════════════
+   Hero
+   ════════════════════════════════════════════════════════════════ */
+const Hero = () => (
+  <section
+    id="top"
+    className="relative isolate flex min-h-screen items-center overflow-hidden pb-24 pt-32 md:pt-40"
+  >
+    {/* Background gradients */}
+    <div className="pointer-events-none absolute inset-0 -z-10">
+      <div className="absolute inset-0 bg-[linear-gradient(120deg,hsl(var(--ink)/0.97)_50%,hsl(var(--brand)/0.18)_100%)]" />
+      <div className="absolute -left-32 top-32 h-80 w-80 rounded-full bg-primary/30 blur-3xl animate-float-slow" />
+      <div className="absolute -right-20 top-60 h-96 w-96 rounded-full bg-foreground/10 blur-3xl animate-float-slower" />
+      <div className="absolute inset-0 bg-grid opacity-30" />
+    </div>
+
+    <div className="mx-auto grid w-full max-w-7xl items-center gap-16 px-6 md:grid-cols-[1.15fr_1fr] md:px-10 lg:gap-20">
+      <div>
+        <div
+          className="reveal mb-6 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-primary"
+        >
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+          </span>
+          Agência de Marketing B2B
+        </div>
+
+        <h1 className="reveal font-display text-5xl font-extrabold leading-[1.05] tracking-tight md:text-6xl lg:text-7xl">
+          Mais leads.<br />
+          Mais vendas.<br />
+          <span className="relative inline-block text-primary">
+            Resultados reais.
+            <span className="absolute -bottom-1 left-0 right-0 h-1.5 origin-left rounded-full bg-[var(--gradient-brand)] animate-line-grow" />
+          </span>
+        </h1>
+
+        <p className="reveal mt-8 max-w-xl text-pretty text-lg leading-relaxed text-foreground/70">
+          A <strong className="text-foreground">UP Agência</strong> transforma o
+          marketing da sua empresa B2B em um motor de crescimento previsível —
+          com estratégia, dados e criatividade aplicada.
+        </p>
+
+        <div className="reveal mt-10 flex flex-wrap items-center gap-4">
+          <a
+            href="#contato"
+            className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-primary px-7 py-4 font-display text-base font-bold text-primary-foreground shadow-[0_12px_36px_hsl(var(--brand)/0.4)] transition-all hover:-translate-y-1 hover:shadow-[0_20px_48px_hsl(var(--brand)/0.6)]"
+          >
+            Quero crescer agora
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          </a>
+          <a
+            href="#servicos"
+            className="inline-flex items-center gap-2 rounded-full border border-foreground/20 px-7 py-4 font-display text-base font-semibold text-foreground transition-all hover:-translate-y-1 hover:border-primary hover:text-primary"
+          >
+            Ver soluções
+          </a>
+        </div>
+      </div>
+
+      {/* Floating cards */}
+      <div className="flex flex-col gap-5">
+        {[
+          { icon: TrendingUp, value: "+350%", label: "Crescimento em leads", anim: "animate-float-a" },
+          { icon: DollarSign, value: "R$ 50M+", label: "Em pipeline gerado", anim: "animate-float-b" },
+          { icon: Star, value: "98%", label: "Satisfação dos clientes", anim: "animate-float-c" },
+        ].map(({ icon: Icon, value, label, anim }) => (
+          <div
+            key={label}
+            className={`reveal group flex items-center gap-5 rounded-2xl border border-primary/25 bg-foreground/[0.04] p-6 backdrop-blur-xl transition-all hover:border-primary hover:bg-primary/10 hover:shadow-[0_0_24px_hsl(var(--brand)/0.25)] ${anim}`}
+          >
+            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary">
+              <Icon className="h-6 w-6" strokeWidth={1.8} />
+            </div>
+            <div>
+              <div className="font-display text-3xl font-black text-primary">{value}</div>
+              <div className="mt-0.5 text-sm text-foreground/60">{label}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+/* ════════════════════════════════════════════════════════════════
+   Marquee
+   ════════════════════════════════════════════════════════════════ */
+const Marquee = () => {
+  const items = [
+    "Inbound Marketing",
+    "Geração de Leads",
+    "Account Based Marketing",
+    "Growth Marketing",
+    "Marketing Automation",
+    "Consultoria Estratégica",
+    "Conteúdo B2B",
+    "SEO Avançado",
+  ];
+  const row = [...items, ...items];
+  return (
+    <section
+      aria-hidden
+      className="overflow-hidden border-y border-primary/15 bg-[hsl(var(--ink))] py-7"
+    >
+      <div className="flex">
+        <div className="marquee-track flex w-max items-center gap-16 whitespace-nowrap pr-16">
+          {row.map((t, i) => (
+            <span
+              key={i}
+              className="flex items-center gap-16 font-display text-lg font-bold uppercase tracking-[0.2em] text-muted-foreground"
+            >
+              <span>{t}</span>
+              <span className="text-primary text-xs">✦</span>
+            </span>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* ════════════════════════════════════════════════════════════════
+   Stats
+   ════════════════════════════════════════════════════════════════ */
+const Stats = () => {
+  const stats = [
+    ["500+", "Campanhas realizadas"],
+    ["120+", "Clientes B2B ativos"],
+    ["15M+", "Leads qualificados"],
+    ["4.8×", "ROI médio dos clientes"],
+  ];
+  return (
+    <section className="bg-background py-24">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-5 px-6 md:grid-cols-4 md:px-10">
+        {stats.map(([n, l], i) => (
+          <div
+            key={l}
+            className="reveal hover-lift rounded-2xl border border-border bg-[hsl(var(--ink))/0.4] bg-card/40 p-8 text-center transition-all hover:border-primary"
+            style={{ transitionDelay: `${i * 80}ms` }}
+          >
+            <div className="font-display text-4xl font-black tracking-tight text-primary md:text-5xl">
+              {n}
+            </div>
+            <div className="mt-2 text-sm text-muted-foreground">{l}</div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+/* ════════════════════════════════════════════════════════════════
+   Tag (chip)
+   ════════════════════════════════════════════════════════════════ */
+const Tag = ({ children }: { children: React.ReactNode }) => (
+  <span className="inline-block rounded-full border border-primary/25 bg-primary/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-primary">
+    {children}
+  </span>
+);
+
+/* ════════════════════════════════════════════════════════════════
+   Section header
+   ════════════════════════════════════════════════════════════════ */
+const SectionHeader = ({
+  tag,
+  title,
+  desc,
+}: {
+  tag: string;
+  title: React.ReactNode;
+  desc: string;
+}) => (
+  <div className="mx-auto mb-16 max-w-3xl px-6 text-center md:px-10">
+    <div className="reveal">
+      <Tag>{tag}</Tag>
+    </div>
+    <h2 className="reveal mt-5 font-display text-4xl font-extrabold leading-tight tracking-tight md:text-5xl">
+      {title}
+    </h2>
+    <p className="reveal mx-auto mt-5 max-w-2xl text-lg text-muted-foreground">
+      {desc}
+    </p>
+  </div>
+);
+
+/* ════════════════════════════════════════════════════════════════
+   Services
+   ════════════════════════════════════════════════════════════════ */
+const services = [
+  {
+    icon: Target,
+    title: "Inbound Marketing",
+    desc:
+      "Atração de leads qualificados através de conteúdo estratégico, SEO e automação inteligente que trabalham 24h por você.",
+  },
+  {
+    icon: Crosshair,
+    title: "Account Based Marketing",
+    desc:
+      "Estratégias hiperpersonalizadas para atingir e converter as contas mais valiosas do mercado com precisão cirúrgica.",
+  },
+  {
+    icon: Rocket,
+    title: "Growth Marketing",
+    desc:
+      "Ciclos de teste, aprendizado e otimização contínua para crescimento acelerado baseado em dados — não em achismos.",
+  },
+  {
+    icon: Lightbulb,
+    title: "Consultoria Estratégica",
+    desc:
+      "Planejamento completo do funil de marketing e vendas com diagnóstico profundo, objetivos claros e roadmap detalhado.",
+  },
+  {
+    icon: PenLine,
+    title: "Conteúdo & Criativo",
+    desc:
+      "Narrativas que educam, engajam e convertem. Produção de conteúdo especializado para audiências B2B exigentes.",
+  },
+  {
+    icon: Settings2,
+    title: "Marketing Automation",
+    desc:
+      "Implantação e otimização de ferramentas de automação para nutrir leads e encurtar o ciclo de vendas significativamente.",
+  },
+];
+
+const Services = () => (
+  <section
+    id="servicos"
+    className="relative overflow-hidden bg-[hsl(var(--ink))] py-28"
+  >
+    <div
+      aria-hidden
+      className="pointer-events-none absolute -right-40 -top-40 h-[600px] w-[600px] rounded-full bg-primary/10 blur-3xl"
+    />
+    <SectionHeader
+      tag="O que fazemos"
+      title={
+        <>
+          Soluções para cada etapa do <span className="text-primary">crescimento</span>
+        </>
+      }
+      desc="Do diagnóstico à escala — cobrimos todo o funil com estratégias personalizadas e execução precisa."
+    />
+    <div className="mx-auto grid max-w-7xl gap-5 px-6 md:grid-cols-2 md:px-10 lg:grid-cols-3">
+      {services.map(({ icon: Icon, title, desc }, i) => (
+        <article
+          key={title}
+          className="reveal group relative overflow-hidden rounded-2xl border border-foreground/[0.06] bg-card/60 p-9 transition-all duration-500 hover:-translate-y-2 hover:border-primary/30 hover:shadow-[0_24px_56px_rgba(0,0,0,0.5)]"
+          style={{ transitionDelay: `${i * 70}ms` }}
+        >
+          <div className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-[var(--gradient-brand)] transition-transform duration-500 group-hover:scale-x-100" />
+          <div className="grid h-16 w-16 place-items-center rounded-2xl border border-primary/25 bg-primary/10 text-primary transition-all duration-500 group-hover:rotate-[-6deg] group-hover:scale-110 group-hover:bg-primary/25">
+            <Icon className="h-7 w-7" strokeWidth={1.6} />
+          </div>
+          <h3 className="mt-7 font-display text-2xl font-bold tracking-tight">{title}</h3>
+          <p className="mt-3 text-[0.95rem] leading-relaxed text-muted-foreground">{desc}</p>
+          <div className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary transition-all group-hover:gap-3">
+            Saiba mais <ArrowRight className="h-4 w-4" />
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+);
+
+/* ════════════════════════════════════════════════════════════════
+   Process
+   ════════════════════════════════════════════════════════════════ */
+const steps = [
+  ["Diagnóstico Profundo", "Análise completa do seu negócio, mercado e concorrentes. Identificamos gaps e definimos objetivos claros e mensuráveis antes de qualquer ação."],
+  ["Estratégia Personalizada", "Criamos um plano único para seu negócio com táticas específicas, KPIs definidos e cronograma de execução detalhado para cada fase."],
+  ["Execução & Otimização", "Implementamos as estratégias com agilidade e precisão, testando continuamente e otimizando com base em dados reais de performance."],
+  ["Crescimento Escalável", "Convertemos as estratégias vencedoras em processos replicáveis para garantir crescimento previsível, sustentável e escalável."],
+];
+
+const Process = () => (
+  <section id="processo" className="bg-background py-28">
+    <SectionHeader
+      tag="Como trabalhamos"
+      title={
+        <>
+          4 etapas para <span className="text-primary">resultados de verdade</span>
+        </>
+      }
+      desc="Uma metodologia testada em mais de 120 empresas B2B que garante clareza, execução e crescimento."
+    />
+
+    <div className="relative mx-auto max-w-5xl px-6 md:px-10">
+      {/* Linha vertical central */}
+      <div
+        aria-hidden
+        className="absolute inset-y-0 left-6 hidden w-px bg-gradient-to-b from-transparent via-primary/40 to-transparent md:left-1/2 md:block"
+      />
+
+      <ol className="space-y-12 md:space-y-20">
+        {steps.map(([title, desc], i) => {
+          const right = i % 2 === 1;
+          return (
+            <li
+              key={title}
+              className="reveal relative grid items-center gap-6 md:grid-cols-2 md:gap-12"
+              style={{ transitionDelay: `${i * 100}ms` }}
+            >
+              <div className={right ? "md:order-2" : ""}>
+                <div className="hover-lift rounded-2xl border border-border bg-card/60 p-8 transition-all hover:border-primary/30 hover:shadow-[0_8px_32px_hsl(var(--brand)/0.15)]">
+                  <h3 className="font-display text-2xl font-bold tracking-tight">{title}</h3>
+                  <p className="mt-3 leading-relaxed text-muted-foreground">{desc}</p>
+                </div>
+              </div>
+
+              <div
+                className={`flex items-center ${
+                  right ? "md:order-1 md:justify-end" : "md:justify-start"
+                }`}
+              >
+                <div className="relative grid h-16 w-16 place-items-center rounded-full bg-[var(--gradient-brand)] font-display text-xl font-black text-[hsl(var(--ink))] shadow-[0_0_0_6px_hsl(var(--brand)/0.15),0_8px_24px_hsl(var(--brand)/0.4)]">
+                  {String(i + 1).padStart(2, "0")}
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </section>
+);
+
+/* ════════════════════════════════════════════════════════════════
+   Inspire-se
+   ════════════════════════════════════════════════════════════════ */
+const Inspire = () => (
+  <section
+    id="inspire"
+    className="relative overflow-hidden bg-[hsl(var(--ink))] py-28"
+  >
+    <div
+      aria-hidden
+      className="pointer-events-none absolute -bottom-32 -left-32 h-[500px] w-[500px] rounded-full bg-primary/10 blur-3xl"
+    />
+    <SectionHeader
+      tag="Inspire-se"
+      title={
+        <>
+          Marketing que <span className="text-primary">transforma negócios</span>
+        </>
+      }
+      desc="Estratégias inteligentes combinadas com criatividade e dados — o diferencial da UP Agência."
+    />
+
+    <div className="mx-auto grid max-w-7xl gap-8 px-6 md:grid-cols-2 md:px-10">
+      {/* Card 1 */}
+      <div className="reveal group relative flex min-h-[380px] flex-col justify-between overflow-hidden rounded-3xl border border-foreground/[0.07] bg-[linear-gradient(135deg,#111C1C_0%,#0F2426_100%)] p-10 transition-all hover:-translate-y-2 hover:border-primary/35 hover:shadow-[0_30px_64px_rgba(0,0,0,0.5)]">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-primary/20 blur-2xl transition-transform duration-700 group-hover:scale-150" />
+        <div className="relative">
+          <div className="grid h-20 w-20 place-items-center rounded-2xl bg-[var(--gradient-brand)] text-[hsl(var(--ink))] shadow-[0_12px_40px_hsl(var(--brand)/0.4)] transition-transform duration-500 group-hover:rotate-[-6deg] group-hover:scale-110">
+            <BarChart3 className="h-9 w-9" strokeWidth={1.8} />
+          </div>
+          <h3 className="mt-7 font-display text-3xl font-extrabold tracking-tight">
+            Estratégia Orientada a Dados
+          </h3>
+          <p className="mt-4 leading-relaxed text-foreground/60">
+            Toda decisão na UP é baseada em dados reais. Métricas, comportamento de
+            audiência e análise de funil guiam cada ação estratégica — do
+            planejamento à otimização contínua.
+          </p>
+        </div>
+        <div className="relative mt-8 grid grid-cols-3 gap-4 border-t border-white/[0.07] pt-7">
+          {[
+            ["+250%", "ROI médio"],
+            ["87%", "Retenção"],
+            ["60 dias", "1ºs resultados"],
+          ].map(([v, l]) => (
+            <div key={l}>
+              <div className="font-display text-2xl font-black text-primary">{v}</div>
+              <div className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">
+                {l}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Card 2 */}
+      <div className="reveal group relative flex min-h-[380px] flex-col justify-between overflow-hidden rounded-3xl border border-foreground/[0.07] bg-[linear-gradient(135deg,#141414_0%,#1C1C1C_100%)] p-10 transition-all hover:-translate-y-2 hover:border-primary/35 hover:shadow-[0_30px_64px_rgba(0,0,0,0.5)]">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-primary/20 blur-2xl transition-transform duration-700 group-hover:scale-150" />
+        <div className="relative">
+          <div className="grid h-20 w-20 place-items-center rounded-2xl bg-[var(--gradient-brand)] text-[hsl(var(--ink))] shadow-[0_12px_40px_hsl(var(--brand)/0.4)] transition-transform duration-500 group-hover:rotate-[-6deg] group-hover:scale-110">
+            <Target className="h-9 w-9" strokeWidth={1.8} />
+          </div>
+          <h3 className="mt-7 font-display text-3xl font-extrabold tracking-tight">
+            Crescimento Acelerado B2B
+          </h3>
+          <p className="mt-4 leading-relaxed text-foreground/60">
+            Processos otimizados, automações inteligentes e criatividade aplicada.
+            Combinamos tecnologia e estratégia para transformar seu pipeline e
+            multiplicar resultados de forma consistente.
+          </p>
+        </div>
+        <div className="relative mt-8 flex flex-wrap gap-2 border-t border-white/[0.07] pt-7">
+          {["Inbound", "ABM", "Growth", "Automation", "SEO", "Conteúdo"].map((t) => (
+            <span
+              key={t}
+              className="rounded-full border border-primary/25 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary"
+            >
+              {t}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+);
+
+/* ════════════════════════════════════════════════════════════════
+   CTA
+   ════════════════════════════════════════════════════════════════ */
+const CTA = () => (
+  <section id="contato" className="relative overflow-hidden py-28">
+    <div className="pointer-events-none absolute inset-0 -z-10">
+      <div className="absolute inset-0 bg-[linear-gradient(135deg,hsl(var(--ink))_0%,hsl(var(--brand)/0.25)_100%)]" />
+      <div className="absolute left-1/2 top-1/2 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/20 blur-3xl animate-float-slow" />
+      <div className="absolute inset-0 bg-grid opacity-30" />
+    </div>
+
+    <div className="reveal mx-auto max-w-3xl px-6 text-center md:px-10">
+      <Tag>Vamos crescer juntos</Tag>
+      <h2 className="mt-6 font-display text-4xl font-extrabold tracking-tight md:text-6xl">
+        Pronto para transformar seu <span className="text-primary">marketing B2B</span>?
+      </h2>
+      <p className="mx-auto mt-6 max-w-xl text-lg text-foreground/70">
+        Agende uma conversa com nossos especialistas e descubra como a UP Agência
+        pode multiplicar os seus resultados.
+      </p>
+
+      <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+        <a
+          href={`mailto:${CONTACT.email}`}
+          className="group inline-flex items-center gap-2 rounded-full bg-primary px-7 py-4 font-display text-base font-bold text-primary-foreground shadow-[0_12px_36px_hsl(var(--brand)/0.4)] transition-all hover:-translate-y-1 hover:shadow-[0_20px_48px_hsl(var(--brand)/0.6)]"
+        >
+          <Mail className="h-4 w-4" />
+          Falar com especialista
+          <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </a>
+        <a
+          href={CONTACT.whatsapp}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-2 rounded-full border border-foreground/25 px-7 py-4 font-display text-base font-semibold text-foreground transition-all hover:-translate-y-1 hover:border-primary hover:text-primary"
+        >
+          <Phone className="h-4 w-4" />
+          {CONTACT.phone}
+        </a>
+      </div>
+
+      <div className="mt-12 inline-flex items-center gap-3 rounded-full border border-border bg-background/60 px-4 py-2 text-xs text-muted-foreground backdrop-blur">
+        <span className="relative grid h-6 w-6 place-items-center">
+          <span className="absolute inset-0 rounded-full bg-primary/20 animate-pulse-ring" />
+          <span className="h-2 w-2 rounded-full bg-primary" />
+        </span>
+        Aceitando 3 novos projetos neste trimestre
+      </div>
+    </div>
+  </section>
+);
+
+/* ════════════════════════════════════════════════════════════════
+   Footer
+   ════════════════════════════════════════════════════════════════ */
+const Footer = () => (
+  <footer className="border-t border-border/60 bg-[hsl(var(--ink))] pb-8 pt-20">
+    <div className="mx-auto grid max-w-7xl gap-12 px-6 md:grid-cols-[1.6fr_1fr_1fr_1fr] md:px-10">
+      <div>
+        <Logo size="lg" />
+        <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
+          Transformamos empresas B2B em máquinas de geração de leads qualificados
+          com estratégia, dados e criatividade.
+        </p>
+        <div className="mt-6 flex gap-3">
+          {[
+            { Icon: Instagram, href: "#" },
+            { Icon: Linkedin, href: "#" },
+            { Icon: MessageCircle, href: CONTACT.whatsapp },
+          ].map(({ Icon, href }, i) => (
+            <a
+              key={i}
+              href={href}
+              className="grid h-10 w-10 place-items-center rounded-lg border border-foreground/10 bg-foreground/[0.04] text-foreground/80 transition-all hover:-translate-y-0.5 hover:border-primary hover:text-primary"
+            >
+              <Icon className="h-4 w-4" />
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <FooterCol
+        title="Serviços"
+        links={[
+          ["Inbound Marketing", "#servicos"],
+          ["ABM", "#servicos"],
+          ["Growth Marketing", "#servicos"],
+          ["Automação", "#servicos"],
+          ["Consultoria", "#servicos"],
+        ]}
+      />
+      <FooterCol
+        title="Empresa"
+        links={[
+          ["Como trabalhamos", "#processo"],
+          ["Resultados", "#inspire"],
+          ["Inspire-se", "#inspire"],
+          ["Contato", "#contato"],
+        ]}
+      />
+      <FooterCol
+        title="Contato"
+        links={[
+          [CONTACT.email, `mailto:${CONTACT.email}`],
+          [CONTACT.phone, CONTACT.whatsapp],
+          ["LinkedIn", "#"],
+          ["Instagram", "#"],
+        ]}
+      />
+    </div>
+
+    <div className="mx-auto mt-16 flex max-w-7xl flex-col items-center justify-between gap-3 border-t border-foreground/[0.06] px-6 pt-8 text-xs text-muted-foreground md:flex-row md:px-10">
+      <div>© {new Date().getFullYear()} UP Agência — Marketing Digital. Todos os direitos reservados.</div>
+      <div>Feito com estratégia e propósito 🚀</div>
+    </div>
+  </footer>
+);
+
+const FooterCol = ({
+  title,
+  links,
+}: {
+  title: string;
+  links: [string, string][];
+}) => (
+  <div>
+    <h4 className="mb-5 font-display text-base font-bold tracking-tight">{title}</h4>
+    <ul className="space-y-3">
+      {links.map(([l, h]) => (
+        <li key={l}>
+          <a
+            href={h}
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-primary"
+          >
+            <span className="text-primary">→</span> {l}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
+/* ════════════════════════════════════════════════════════════════
+   Index
+   ════════════════════════════════════════════════════════════════ */
+const Index = () => {
+  useReveal();
+  return (
+    <main className="relative min-h-screen overflow-x-hidden bg-background text-foreground">
+      <Spotlight />
+      <Header />
+      <Hero />
+      <Marquee />
+      <Stats />
+      <Services />
+      <Process />
+      <Inspire />
+      <CTA />
+      <Footer />
+    </main>
+  );
+};
+
+export default Index;
